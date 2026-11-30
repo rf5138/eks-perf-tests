@@ -5,7 +5,6 @@
 {{$loadQps := DefaultParam .CL2_LOAD_QPS 1000}}
 {{$warmups := DefaultParam .CL2_WARMUP 10}}
 {{$waves := DefaultParam .CL2_WAVES 6}}
-{{$settle := DefaultParam .CL2_SETTLE "5m"}}
 {{$setupTimeout := DefaultParam .CL2_SETUP_TIMEOUT "20m"}}
 {{$waveTimeout := DefaultParam .CL2_WAVE_TIMEOUT "15m"}}
 
@@ -91,12 +90,6 @@ steps:
       refreshInterval: 1s
       timeout: {{$waveTimeout}}
 {{end}}
-- name: Settle before load
-  measurements:
-  - Identifier: Settle
-    Method: Sleep
-    Params:
-      duration: {{$settle}}
 {{range $i := Loop $waves}}
 - name: Scale rollout wave {{$i}}
   phases:
