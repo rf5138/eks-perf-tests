@@ -2,7 +2,6 @@
 {{$svcPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 100}}
 {{$setupQps := DefaultParam .CL2_SETUP_QPS 100}}
 {{$waves := DefaultParam .CL2_WAVES 10}}
-{{$settle := DefaultParam .CL2_SETTLE "5m"}}
 {{$setupTimeout := DefaultParam .CL2_SETUP_TIMEOUT "20m"}}
 {{$waveTimeoutSeconds := DefaultParam .CL2_WAVE_TIMEOUT_SECONDS 300}}
 # The setup slices get 30 minutes.
@@ -75,12 +74,6 @@ steps:
     Params:
       command: ["python3", "{{$assets}}/ep-wait.py", "{{$totalServices}}", "3", "{{$setupEndpointsTimeoutSeconds}}", "{{$setupEndpointsTimeoutSeconds}}"]
       timeout: {{AddInt $setupEndpointsTimeoutSeconds 60}}s
-- name: Settle before load
-  measurements:
-  - Identifier: Settle
-    Method: Sleep
-    Params:
-      duration: {{$settle}}
 {{range $i := Loop $waves}}
 {{range $dir := StringSplit "down,up"}}
 {{$endpointsPerService := IfThenElse (eq $dir "up") 3 2}}
