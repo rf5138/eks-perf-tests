@@ -1,14 +1,13 @@
 {{$namespaces := DefaultParam .CL2_NAMESPACES 500}}
 {{$objectsPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 100}}
 {{$setupQps := DefaultParam .CL2_SETUP_QPS 100}}
-{{$settle := DefaultParam .CL2_SETTLE "5m"}}
 {{$deleteClients := DefaultParam .CL2_DELETE_CLIENTS 20}}
 {{$deleteTimeoutSeconds := DefaultParam .CL2_DELETE_TIMEOUT_SECONDS 3600}}
 
 {{$NAMESPACE_THROUGHPUT_THRESHOLD := DefaultParam .CL2_THROUGHPUT_THRESHOLD 0.1}}
 
 # 500 namespaces with 100 ConfigMaps and 100 Secrets each. Fills the test namespaces (not measured),
-# settles, then deletes every test namespace at once (ns-delete.sh: deleteClients kubectl processes in parallel) and
+# then deletes every test namespace at once (ns-delete.sh: deleteClients kubectl processes in parallel) and
 # waits until all are gone. There are no waves; the delete is the measured step.
 # Gate: timed from the first delete. ns-delete.sh fails the run if the delete takes more than namespaces/threshold
 # seconds, and keeps waiting up to deleteTimeoutSeconds. Threshold 0.1 (5000 s for the 500 namespaces) leaves only that
@@ -47,12 +46,6 @@ steps:
     objectBundle:
     - basename: secret
       objectTemplatePath: secret.yaml
-- name: Settle before delete
-  measurements:
-  - Identifier: Settle
-    Method: Sleep
-    Params:
-      duration: {{$settle}}
 - name: Delete test namespaces
   measurements:
   - Identifier: DeleteTestNamespaces
