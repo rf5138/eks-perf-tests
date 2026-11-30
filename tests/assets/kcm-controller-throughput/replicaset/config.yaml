@@ -4,7 +4,6 @@
 {{$setupQps := DefaultParam .CL2_SETUP_QPS 100}}
 {{$loadQps := DefaultParam .CL2_LOAD_QPS 1000}}
 {{$waves := DefaultParam .CL2_WAVES 10}}
-{{$settle := DefaultParam .CL2_SETTLE "5m"}}
 {{$setupTimeout := DefaultParam .CL2_SETUP_TIMEOUT "20m"}}
 {{$waveTimeout := DefaultParam .CL2_WAVE_TIMEOUT "5m"}}
 
@@ -49,12 +48,6 @@ steps:
       labelSelector: group = rs-test
       timeout: {{$setupTimeout}}
       isFatal: true
-- name: Settle before load
-  measurements:
-  - Identifier: Settle
-    Method: Sleep
-    Params:
-      duration: {{$settle}}
 {{range $i := Loop $waves}}
 {{range $dir := StringSplit "up,down"}}
 {{$replicas := IfThenElse (eq $dir "up") (AddInt $baseReplicas 1) $baseReplicas}}

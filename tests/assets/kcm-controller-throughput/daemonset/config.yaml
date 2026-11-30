@@ -2,7 +2,6 @@
 {{$dsPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 100}}
 {{$setupQps := DefaultParam .CL2_SETUP_QPS 100}}
 {{$waves := DefaultParam .CL2_WAVES 10}}
-{{$settle := DefaultParam .CL2_SETTLE "5m"}}
 {{$setupTimeout := DefaultParam .CL2_SETUP_TIMEOUT "20m"}}
 {{$waveTimeout := DefaultParam .CL2_WAVE_TIMEOUT "15m"}}
 # KWOK nodes the DaemonSet groups use (at most 100); the rest get no test pods.
@@ -58,12 +57,6 @@ steps:
       labelSelector: group = ds-test
       timeout: {{$setupTimeout}}
       isFatal: true
-- name: Settle before load
-  measurements:
-  - Identifier: Settle
-    Method: Sleep
-    Params:
-      duration: {{$settle}}
 {{range $i := Loop $waves}}
 {{range $dir := StringSplit "up,down"}}
 {{$nodesPerDaemonSet := IfThenElse (eq $dir "up") 3 2}}
