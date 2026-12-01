@@ -4,7 +4,7 @@ metadata:
   name: {{.Name}}
   labels:
     group: ds-test
-    kcm-ds-group: g{{.Index}}
+    kcm-ds-group: g{{Mod .Index .Groups}}
 spec:
   selector:
     matchLabels:
@@ -15,11 +15,11 @@ spec:
         name: {{.Name}}
         group: ds-test
     spec:
-      # Group g<Index>: the DaemonSets with the same index in every namespace (one per namespace) run on the
-      # KWOK fake nodes labeled kcm-ds-g<Index>=on (ds-nodes.sh)
+      # Group g<Index mod Groups>: these DaemonSets run on the KWOK fake nodes labeled kcm-ds-g<group>=on
+      # (ds-nodes.sh)
       nodeSelector:
         type: kwok
-        kcm-ds-g{{.Index}}: "on"
+        kcm-ds-g{{Mod .Index .Groups}}: "on"
       tolerations:
       - key: kwok.x-k8s.io/node
         operator: Exists
