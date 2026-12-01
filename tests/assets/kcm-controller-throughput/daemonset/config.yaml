@@ -1,15 +1,17 @@
-{{$namespaces := DefaultParam .CL2_NAMESPACES 50}}
-{{$dsPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 100}}
+{{$namespaces := DefaultParam .CL2_NAMESPACES 1}}
+{{$dsPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 5000}}
 {{$setupQps := DefaultParam .CL2_SETUP_QPS 100}}
 {{$waves := DefaultParam .CL2_WAVES 10}}
 {{$setupTimeout := DefaultParam .CL2_SETUP_TIMEOUT "20m"}}
 {{$waveTimeout := DefaultParam .CL2_WAVE_TIMEOUT "15m"}}
-# KWOK nodes the DaemonSet groups use (at most 100); the rest get no test pods.
+# KWOK nodes the DaemonSet groups use (at most 100); the rest get no test pods. One group per such node.
 {{$groupNodes := MinInt .Nodes 100}}
+{{$groups := $groupNodes}}
 
 {{$DAEMONSET_THROUGHPUT_THRESHOLD := DefaultParam .CL2_THROUGHPUT_THRESHOLD 1}}
 
-# The DaemonSets with index k (one per namespace) form group k and run on the KWOK nodes labeled kcm-ds-g<k>=on;
+# DaemonSet i (index within its namespace) belongs to group i mod groups and runs on the KWOK nodes labeled
+# kcm-ds-g<group>=on, so each of the 100 groups has totalDaemonSets/100 DaemonSets (50 for 5,000);
 # at base each group has 2 nodes (ds-nodes.sh base). Each half-wave labels 1 more node per group (up: every DaemonSet
 # creates 1 pod) or removes that label again (down: every DaemonSet deletes 1 pod), then waits until all pods run.
 # With 100 groups on 100 nodes a half-wave is 100 node label patches (kubectl, all at once).
@@ -36,7 +38,7 @@ steps:
   - Identifier: LabelBaseNodes
     Method: Exec
     Params:
-      command: ["bash", "{{$nodesScript}}", "base", "{{$dsPerNamespace}}", "{{$groupNodes}}"]
+      command: ["bash", "{{$nodesScript}}", "base", "{{$groups}}", "{{$groupNodes}}"]
       timeout: 10m
 - name: Create test objects
   phases:
@@ -48,6 +50,8 @@ steps:
     objectBundle:
     - basename: ds
       objectTemplatePath: ds.yaml
+      templateFillMap:
+        Groups: {{$groups}}
 - name: Wait for setup pods
   measurements:
   - Identifier: WaitForSetupPods
@@ -65,7 +69,7 @@ steps:
   - Identifier: Label{{$i}}{{$dir}}
     Method: Exec
     Params:
-      command: ["bash", "{{$nodesScript}}", "{{$dir}}", "{{$dsPerNamespace}}", "{{$groupNodes}}"]
+      command: ["bash", "{{$nodesScript}}", "{{$dir}}", "{{$groups}}", "{{$groupNodes}}"]
       timeout: 10m
 - name: Reconcile wave {{$i}} {{$dir}}
   measurements:
@@ -89,6 +93,8 @@ steps:
     objectBundle:
     - basename: ds
       objectTemplatePath: ds.yaml
+      templateFillMap:
+        Groups: {{$groups}}
 - name: Clear node labels
   measurements:
   - Identifier: ClearNodeLabels
