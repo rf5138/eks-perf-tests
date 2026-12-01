@@ -1,5 +1,5 @@
-{{$namespaces := DefaultParam .CL2_NAMESPACES 50}}
-{{$svcPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 100}}
+{{$namespaces := DefaultParam .CL2_NAMESPACES 1}}
+{{$svcPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 5000}}
 {{$setupQps := DefaultParam .CL2_SETUP_QPS 100}}
 {{$waves := DefaultParam .CL2_WAVES 10}}
 {{$setupTimeout := DefaultParam .CL2_SETUP_TIMEOUT "20m"}}
@@ -11,9 +11,10 @@
 
 # Each Service selects 3 bare pods (pa, pb, pc; label svc=<Service>, active=true) on the KWOK nodes. Each half-wave
 # sets active=false on every "pc" pod (down: each Service loses one endpoint) or back to true (up: gains it again)
-# with kubectl label, all namespaces at once (ep-flip.sh), then waits until every Service's EndpointSlice lists 2 or 3
+# with label patches all at once (ep-flip.py: one request per pod from 100 threads, no rate limit), then waits
+# until every Service's EndpointSlice lists 2 or 3
 # ready endpoints (ep-wait.py: one list, then a watch). No pod is created or scheduled during the waves.
-# Gate: timed from the start of the label step (ep-flip.sh writes the start time), as a ReplicaSet half-wave is in
+# Gate: timed from the start of the label step (ep-flip.py writes the start time), as a ReplicaSet half-wave is in
 # effect timed from the start of its Scale step. ep-wait.py fails a half-wave that takes more than
 # totalServices/threshold seconds, and keeps waiting up to waveTimeoutSeconds; a
 # half-wave still not reconciled by then also fails, and the next one starts on top of it. Threshold 1 leaves only that
@@ -82,7 +83,7 @@ steps:
   - Identifier: Flip{{$i}}{{$dir}}
     Method: Exec
     Params:
-      command: ["bash", "{{$assets}}/ep-flip.sh", "{{IfThenElse (eq $dir "up") "true" "false"}}", "ep-test", "{{$startFile}}"]
+      command: ["python3", "{{$assets}}/ep-flip.py", "{{IfThenElse (eq $dir "up") "true" "false"}}", "ep-test", "{{$startFile}}"]
       timeout: 10m
 - name: Reconcile wave {{$i}} {{$dir}}
   measurements:

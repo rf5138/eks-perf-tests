@@ -7,7 +7,7 @@ controller copies the Service label group=ep-test to them). One list, then one w
 resourceVersion (kubectl get --raw), not repeated lists. Done once <services> Services have slices and
 every one has the count. A watch that ends early (an error, a closed watch) is started again with a new list.
 
-Times from <start file> (the half-wave's start, written by ep-flip.sh), or from its own start without one. Exits 1 if
+Times from <start file> (the half-wave's start, written by ep-flip.py), or from its own start without one. Exits 1 if
 that takes more than <limit> seconds, but only once done or after <timeout> seconds, so the next half-wave starts
 reconciled; exits 0 when done within <limit>. The list has a 60 s request timeout; the watch ends at <timeout>.
 Usage: ep-wait.py <services> <ready per Service> <limit seconds> <timeout seconds> [start file]   env: KUBECONFIG
