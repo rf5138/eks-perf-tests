@@ -1,5 +1,5 @@
 {{$namespaces := DefaultParam .CL2_NAMESPACES 1}}
-{{$stsPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 5000}}
+{{$stsPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 10000}}
 {{$baseReplicas := DefaultParam .CL2_BASE_REPLICAS 2}}
 {{$setupQps := DefaultParam .CL2_SETUP_QPS 100}}
 {{$loadQps := DefaultParam .CL2_LOAD_QPS 1000}}

@@ -1,5 +1,5 @@
 {{$namespaces := DefaultParam .CL2_NAMESPACES 1}}
-{{$svcPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 5000}}
+{{$svcPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 10000}}
 {{$setupQps := DefaultParam .CL2_SETUP_QPS 100}}
 {{$waves := DefaultParam .CL2_WAVES 10}}
 {{$setupTimeout := DefaultParam .CL2_SETUP_TIMEOUT "20m"}}

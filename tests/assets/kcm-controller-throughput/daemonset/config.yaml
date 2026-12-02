@@ -1,5 +1,5 @@
 {{$namespaces := DefaultParam .CL2_NAMESPACES 1}}
-{{$dsPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 5000}}
+{{$dsPerNamespace := DefaultParam .CL2_OBJECTS_PER_NAMESPACE 10000}}
 {{$setupQps := DefaultParam .CL2_SETUP_QPS 100}}
 {{$waves := DefaultParam .CL2_WAVES 10}}
 {{$setupTimeout := DefaultParam .CL2_SETUP_TIMEOUT "20m"}}
@@ -11,7 +11,7 @@
 {{$DAEMONSET_THROUGHPUT_THRESHOLD := DefaultParam .CL2_THROUGHPUT_THRESHOLD 1}}
 
 # DaemonSet i (index within its namespace) belongs to group i mod groups and runs on the KWOK nodes labeled
-# kcm-ds-g<group>=on, so each of the 100 groups has totalDaemonSets/100 DaemonSets (50 for 5,000);
+# kcm-ds-g<group>=on, so each of the 100 groups has totalDaemonSets/100 DaemonSets (100 for 10,000);
 # at base each group has 2 nodes (ds-nodes.sh base). Each half-wave labels 1 more node per group (up: every DaemonSet
 # creates 1 pod) or removes that label again (down: every DaemonSet deletes 1 pod), then waits until all pods run.
 # With 100 groups on 100 nodes a half-wave is 100 node label patches (kubectl, all at once).
